@@ -1,0 +1,122 @@
+/* Общие стили для формы */
+form {
+    max-width: 400px;
+    margin: 20px auto; /* Центрирование формы */
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Небольшая тень */
+}
+h1{
+    text-align: center;
+}
+/* Стили для меток (label) */
+label {
+    display: block; /* Метка на новой строке */
+    margin-bottom: 5px;
+    font-weight: bold; /* Жирный шрифт */
+    color: #333;
+}
+
+/* Стили для полей ввода (input) и текстовых областей (textarea) */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+textarea {
+    width: 100%; /* Занимает всю ширину контейнера */
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-sizing: border-box; /* Ширина включает padding и border */
+    font-size: 16px;
+    color: #555;
+}
+
+/* Стили для полей ввода в фокусе (когда поле выбрано) */
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+textarea:focus {
+    border-color: #007bff; /* Более яркий цвет границы */
+    outline: none; /* Убирает стандартную обводку */
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.25); /* Подсветка */
+}
+
+/* Стили для кнопок (button) */
+button[type="submit"] {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease; /* Плавное изменение цвета */
+}
+
+button[type="submit"]:hover {
+    background-color: #0056b3; /* Более темный цвет при наведении */
+}
+
+/* Стили для ссылок */
+a {
+    color: #007bff;
+    text-decoration: none; /* Убирает подчеркивание */
+}
+
+a:hover {
+    text-decoration: underline; /* Подчеркивание при наведении */
+}
+
+/* Стили для сообщений об ошибках */
+.errorlist {
+    margin-bottom: 15px;
+    padding: 10px;
+    border: 1px solid #dc3545;
+    border-radius: 4px;
+    background-color: #f8d7da;
+    color: #721c24;
+    list-style: none; /* Убирает маркеры списка */
+}
+
+/* Стили для сообщений об успехе */
+.success {
+    margin-bottom: 15px;
+    padding: 10px;
+    border: 1px solid #28a745;
+    border-radius: 4px;
+    background-color: #d4edda;
+    color: #155724;
+    list-style: none; /* Убирает маркеры списка */
+}
+
+/* Стили для полей, требующих заполнения (для Django Forms) */
+.required label:after {
+    content: " *"; /* Добавляет звездочку после метки */
+    color: red;
+}
+
+/* Дополнительные стили (можно добавить по необходимости) */
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+}
+
+.form-text {
+    font-size: 14px;
+    color: #777;
+    margin-top: 4px;
+    display: block;
+}
+
+/* Стили для плейсхолдеров (необязательно, но может быть полезно) */
+input::placeholder,
+textarea::placeholder {
+    color: #999; /* Более светлый цвет */
+    font-style: italic; /* Курсив */
+}

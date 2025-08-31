@@ -1,0 +1,28 @@
+<form class="submit-quiz">
+
+</form>
+
+<script>
+    let formHTML = ``
+    quizData.forEach((title, field) => {
+        console.log(field);
+        if (Object.prototype.toString.call(field) == '[object Map]'){
+            let fieldHTML = `<p>${title}</p>`
+            field.forEach((_, value) => {
+                fieldHTML += `
+                    <div style="display: flex;">
+                        <input value="${value}" disabled  />
+                    </div>
+                `
+            })
+
+            formHTML += fieldHTML
+        } else{
+            formHTML += `
+                <p>${title}</p>
+                <input value=${field.value} disabled />
+            `
+        }
+    });
+    document.querySelector(".submit-quiz").innerHTML = formHTML;
+</script>

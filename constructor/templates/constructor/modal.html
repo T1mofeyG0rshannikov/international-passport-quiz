@@ -1,0 +1,99 @@
+{% load static %}
+{% load templatetags %}
+<div
+    class="modal {% if data.id == first_page.id %}active zoom-in{% endif %}" 
+    {% if data.next %}data-modal="{{ data.next }}"{% endif %}
+    data-count="{{ data.max_options_count }}"
+    data-field="{{ data.name }}"
+    {% if data.type %}data-type="{{ data.type }}"{% endif %}
+    id="{{data.name}}"
+    data-maxsteps="{{ data.max_steps }}"
+>
+    <div class="modal__content">
+        <div class="modal__inner">
+            <div class="modal__title">{{ page.title }}</div>
+
+            <div class="questions" style="column-count: {{ data.columns_count }};">
+                {% for question in data.questions %}
+                    {% if question.type == "radio" %}
+                    <div class="radio-container" style="flex-direction: {{ question.title_direction }};">
+                        <span class="border" style="width: 400px; display: block; padding: 5px 10px;">{{ question.title }}</span>
+                        <div 
+                            data-required="{{ question.required }}"
+                            class="radio-buttons"
+                            data-field="{{ question.name }}"
+                            style="flex-direction: {{ question.options_direction }};"
+                        >
+                            {% for option in question.options %}
+                            <button class="border radio {% if answers|lookup:question.name == option.text %}checked{% endif %}">{{ option.text }}</button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if question.type == "date" %}
+                    <div class="item-form">
+                        <input data-required="{{ question.required }}" type="text" class="text" name="{{ question.name }}" value="{{ answers|lookup:question.name }}" placeholder="{{ question.title }}" />
+                    </div>
+                    {% endif %}
+
+                    {% if question.type == "json" %}
+                        <div>
+                            <div class="{{ question.type }}" style="margin-bottom: 20px; grid-template-columns: {{ question.json_options_grid_style }};">
+                                {% for option in question.options %}
+                                <p class="border">{{ option.verbose_name }}</p>
+                                {% endfor %}
+                            </div>
+                            {% if question.multiple %}
+                            {% for options in  question.multiple_options %}
+                            <div class="{{ question.type }}" style="grid-template-columns: {{ question.json_options_grid_style }};">
+                                {% for option in options %}
+                                <div class="item-form">
+                                    <input type="text" data-type="json" data-multiple="{{ question.multiple }}" data-required="{{ question.required }}" class="text" value="{{ answers|lookup:option.text }}" name="{{ option.text }}" />
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                            {% else %}
+
+                            <div class="{{ question.type }}" style="grid-template-columns: {{ question.json_options_grid_style }};">
+                                {% for option in question.options %}
+                                <div class="item-form">
+                                    <input data-multiple="{{ question.multiple }}" data-required="{{ question.required }}" type="text" class="text" value="{{ answers|lookup:option.text }}" name="{{ option.text }}" />
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    {% if question.type == "text" %}
+                    <div class="item-form">
+                        <input data-required="{{ question.required }}" type="text" class="text" name="{{ question.name }}" value="{{ answers|lookup:question.name }}" placeholder="{{ question.title }}" />
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="modal__buttons">
+                {% if first_page.id != data.id %}
+                <button class="btn-page btn-page_border prev-modal"><img src="{% static 'constructor/img/arrow.svg' %}" alt="alt"> Назад</button>
+                {% endif %}
+                <button disabled class="btn-page next-modal">Далее <img src="{% static 'constructor/img/arrow.svg' %}" alt="alt"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        {% for question in data.questions %}
+        {% if question.mask %}
+        {
+        const element = document.querySelector("input[name={{ question.name }}]");
+        const mask = IMask(element, {
+            mask: "{{ question.mask }}"
+        });
+        }
+        {% endif %}
+        {% endfor %}
+    </script>
+</div>

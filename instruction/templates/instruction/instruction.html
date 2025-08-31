@@ -1,0 +1,100 @@
+{% load static %}
+<html lang="ru"><!--<![endif]--><head>
+	<meta charset="utf-8">
+	<title></title>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+	<meta name="format-detection" content="telephone=no">
+	<link rel="stylesheet" href="{% static "constructor/css/fonts.css" %}">
+	<link rel="stylesheet" href="{% static "constructor/css/styles.css" %}">
+	<link rel="shortcut icon" href="{% static "constructor/img/favicon.ico" %}" type="image/x-icon">
+</head>
+<body>
+	<script src="{% static "constructor/libs/jquery/jquery-3.6.0.min.js" %}"></script>
+	<script src="{% static "instruction/js/common.js" %}"></script>
+	<div style="background-color: white;">
+		<style>
+			.modal-container{
+			padding: 0;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			display: flex;
+			align-items: center !important;
+			justify-content: center !important;
+			z-index: 9999;
+			pointer-events: initial;
+			-webkit-perspective: 1000px;
+			perspective: 1000px;
+			-webkit-transition: 0.3s;
+			transition: 0.3s;
+			overflow-y: auto;
+			margin-top: 0px!important;
+			}
+		.progressbar{
+			margin-bottom: 0;
+		}
+		.main-modal{
+			width: 515px;
+		}
+		</style>
+		<div class="navbar">
+			{% if quiz.results.first %}
+			<a id="download-anketa" href="/get-anketa/{{ quiz.unique_key }}" target="_blank">Скачать pdf анкету</a>
+			{% endif %}
+
+			{% if user.role == "manager" %}
+			<a class="manager-button">Менеджер - {{ user.username }}</a>
+			{% else %}
+			<a href="/login/" class="manager-button">Зайти как менеджер</a>
+			{% endif %}
+		</div>
+
+		<script>
+			var client = "{{ client.id }}";
+			var firstmodal = "{{ first_page.name }}"
+			var q = "{{ q.id }}"
+			var modalsHistory = [firstmodal];
+			var pages = {{ pages_count }};
+		</script>
+
+		<div class="modal-container">
+			<div class="main-modal">
+				<div class="progressbar__wrapper">
+					<div class="progressbar">
+						<div class="progressbar__value"></div>
+					</div>
+				</div>
+				<div class="modals">
+					{% for page in pages %}
+					{% include "instruction/modal.html" with data=page %}
+					{% endfor %}
+				</div>
+
+				<div class="modal modal_success" id="modal-success">
+					<div class="modal__content">
+						<div class="modal__close"></div>
+						<div class="modal__inner">
+							<div class="title-success">Вы завершили заполнение анкеты!</div>
+							<div class="icon-success">
+								<img src="{% static "constructor/img/success.svg" %}" alt="alt">
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="{% static "constructor/libs/mask/jquery.maskedinput.js" %}"></script>
+	<script>
+		main("{{ first_page.name }}")
+		const modalElement = document.getElementById("{{ first_page.name }}")
+		const required = checkRequiredCompleted($(modalElement))
+		modalElement.closest('.modal').querySelector(".next-modal").disabled = !required;
+		setInstruction("{{ first_page.name }}")
+	</script>
+</body>
+</html>

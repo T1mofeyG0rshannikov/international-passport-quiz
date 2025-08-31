@@ -1,0 +1,139 @@
+{% load static %}
+<html lang="ru"><!--<![endif]--><head>
+	<meta charset="utf-8">
+	<title></title>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+	<meta name="format-detection" content="telephone=no">
+	<link rel="stylesheet" href="{% static "constructor/css/fonts.css" %}">
+	<link rel="stylesheet" href="{% static "constructor/css/styles.css" %}">
+	<link rel="shortcut icon" href="{% static "constructor/img/favicon.ico" %}" type="image/x-icon">
+	<script src="https://unpkg.com/imask"></script>
+</head>
+<body>
+	<script src="{% static "constructor/libs/jquery/jquery-3.6.0.min.js" %}"></script>
+	<script src="{% static "constructor/js/api.js" %}"></script>
+	<script src="{% static "constructor/js/quiz_data.js" %}"></script>
+	<script src="{% static "constructor/js/common.js" %}"></script>
+	<script src="{% static "constructor/js/submit_form.js" %}"></script>
+	<div style="background-color: white;">
+		<div class="navbar">
+			{% if quiz.results.first %}
+			<div>
+				<a id="download-anketa" href="/get-anketa/{{ quiz.unique_key }}" target="_blank">Скачать pdf анкету</a>
+				<a id="open-instruction" href="/instruction/{{ quiz.unique_key }}" target="_blank">Открыть инструкцию для Гос. услуг</a>
+			</div>
+			{% endif %}
+
+			{% if user.role == "manager" %}
+			<a class="manager-button">Менеджер - {{ user.username }}</a>
+			{% else %}
+			<a href="/login/" class="manager-button">Зайти как менеджер</a>
+			{% endif %}
+		</div>
+
+		<script>
+			var client = "{{ client.id }}";
+			var firstmodal = "{{ first_page.name }}"
+			var q = "{{ q.id }}"
+			var modalsHistory = [firstmodal];
+			var pages = {{ pages_count }};
+			var quiz = {{ quiz.id }};
+		</script>
+
+		<div class="modal-container">
+			<div class="main-modal">
+				<div class="progressbar__wrapper">
+					<div class="progressbar">
+						<div class="progressbar__value"></div>
+						<div class="pages">
+							{% for _ in pages %}
+							<div>
+								<svg xmlns="http://www.w3.org/2000/svg" version="1.0" width="492.000000pt" height="432.000000pt" viewBox="0 0 492.000000 432.000000" preserveAspectRatio="xMidYMid meet">
+									<g transform="translate(0.000000,432.000000) scale(0.100000,-0.100000)" fill="#000000" stroke="none">
+										<path fill="{% if forloop.counter == 1 %}#008cd4{% else %}#e8e8e8{% endif %}" d="M1224 4310 c-12 -5 -33 -24 -47 -42 -13 -18 -284 -495 -602 -1061 -520 -926 -577 -1031 -573 -1065 4 -48 1153 -2061 1204 -2110 l34 -32 1221 2 1221 3 26 30 c20 22 1132 1951 1201 2082 30 58 30 57 -455 904 -257 448 -524 915 -595 1039 -92 162 -137 231 -158 243 -27 16 -115 17 -1243 16 -667 0 -1223 -4 -1234 -9z"/>
+									</g>
+								</svg>
+								<p>{{ forloop.counter }}</p>
+							</div>
+							{% endfor %}
+						</div>
+					</div>
+				</div>
+				<div class="modals">
+					{% for page in pages %}
+					{% include "constructor/modal.html" with data=page %}
+					{% endfor %}
+				</div>
+
+				<div class="modal modal_success" id="modal-success">
+					<div class="modal__content">
+						<div class="modal__close"></div>
+						<div class="modal__inner">
+							<div class="title-success">Ваши ответы сохранены !</div>
+							<div class="icon-success">
+								<img src="{% static "constructor/img/success.svg" %}" alt="alt">
+							</div>
+							<style>
+								.success-buttons{
+									display: flex;
+									justify-content: center;
+									flex-direction: column;
+									align-items: center;
+									gap: 10px;
+								}
+								.success-buttons a{
+									width: 400px;
+									text-align: center;
+								}
+							</style>
+							<div class="success-buttons">
+								<a id="download-anketa" href="/get-anketa/{{ quiz.unique_key }}" target="_blank">Скачать pdf анкету</a>
+								<a id="open-instruction" href="/instruction/{{ quiz.unique_key }}" target="_blank">Открыть инструкция для Гос. услуг</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<form id="submit-quiz" class="modal">
+					<div class="modal__content">
+						<div class="modal__inner">
+							<div class="modal__title">{{ page.title }}</div>
+
+							<div class="fields"></div>
+							<div class="bottom">
+								<a style="cursor: pointer;
+								display: block;
+								margin-top: 30px;
+								color: rgb(100, 100, 200);" onclick="startEditQuiz(event)">Редактировать</a><br /><br />
+								{% if user.role == "manager" %}
+								<button class="btn-main" onclick="closeSubmitForm(event)" style="width: 230px; margin-bottom: 30px;">Подтвердить анкету</button>
+								{% else %}
+								<button class="btn-main" onclick="closeSubmitForm(event)" style="width: 170px; margin-bottom: 30px;">Отправить</button>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+
+			<div class="instructions">
+				{% for page in pages %}
+				<span data-modal="{{ page.name }}">
+					{{ page.instructions|safe }}
+				</span>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+
+	<script src="{% static "constructor/libs/mask/jquery.maskedinput.js" %}"></script>
+	<script>
+		main("{{ first_page.name }}")
+		const modalElement = document.getElementById("{{ first_page.name }}")
+		const required = checkRequiredCompleted($(modalElement))
+		modalElement.closest('.modal').querySelector(".next-modal").disabled = !required;
+		setInstruction("{{ first_page.name }}")
+	</script>
+</body>
+</html>

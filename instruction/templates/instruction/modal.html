@@ -1,0 +1,169 @@
+{% load static %}
+{% load templatetags %}
+<div
+    class="modal {% if data.id == first_page.id %}active zoom-in{% endif %}" 
+    {% if data.next %}data-modal="{{ data.next }}"{% endif %}
+    data-count="{{ data.max_options_count }}"
+    data-field="{{ data.name }}"
+    {% if data.type %}data-type="{{ data.type }}"{% endif %}
+    id="{{data.name}}"
+    data-maxsteps="{{ data.max_steps }}"
+>
+    <div class="modal__content" style="width: 500px;">
+        <div class="modal__inner">
+            <div class="modal__title">{{ data.title }}</div>
+            {% if data.description %}
+            <div class="description">
+                {{ data.description|safe }}
+            </div>
+            {% endif %}
+            {% if data.image %}
+            <div class="instruction-image">
+                <img src="{{ data.image }}" alt="">
+            </div>
+            {% endif %}
+            <style>
+                .instruction-image img{
+                    width: 100%;
+                    margin-top: 20px;
+                }
+                /* Стили для контейнера поля ввода и иконки */
+                .item-form {
+                    display: flex;
+                    align-items: center;
+                    border: 1px solid #ccc; /* опционально: добавляем рамку для визуального разделения */
+                    border-radius: 4px; /* опционально: закругляем углы */
+                    overflow: hidden; /*  Убираем возможные вылезания элементов */
+                }
+
+                .item-form input, .item-form p {
+                    flex: 1;
+                    padding: 8px;
+                    border: none; /* Убираем рамку у самого инпута, т.к. она есть у контейнера */
+                    outline: none;
+                }
+
+                .copy-button {
+                    background-color: #f0f0f0;
+                    border: none;
+                    cursor: pointer;
+                    padding: 8px;
+                    border-left: 1px solid #ccc; /* разделитель между инпутом и кнопкой */
+                }
+                .copy-button:active {
+                    transform: scale(1.1); /* Увеличение на 10% */
+                    background-color: rgb(220, 230, 250); /* Голубой цвет */
+                }
+
+                /* Стили для иконки (можете заменить на свою) */
+                .copy-icon {
+                    width: 20px;
+                    height: 20px;
+                    /* используйте свою иконку SVG или изображение */
+                    background-repeat: no-repeat;
+                    background-position: center;
+                    position: relative;
+                    display: block;
+                }
+                .copy-icon img{
+                    height: 100%;
+                }
+                </style>
+
+            <style>
+                .instruction-fields .item-form{
+                    border-radius: 7px;
+                    /*padding: 10px 15px;*/
+                    /*border: 1px solid rgb(150, 150, 150);*/
+                }
+                .instruction-fields .item-form input{
+                    border: none;
+                    /*padding: 0;
+                    height: auto;*/
+                }
+                .title{
+                    margin-bottom: 10px;
+                }
+            </style>
+            <div class="questions instruction-fields">
+                {% for field in data.fields %}
+                    {% if field.type == "radio" %}
+                        {% if field.title %}
+                        <p class="title">{{ field.title }}</p>
+                        {% endif %}
+                        <div class="item-form">
+                            <p>{{ field.value }}</p>
+                        </div>
+                    {% elif field.type == "json" %}
+                        <div>
+                            <div class="{{ question.type }}" style="margin-bottom: 20px; grid-template-columns: {{ question.json_options_grid_style }};">
+                                {% for option in question.options %}
+                                <p class="border">{{ option.verbose_name }}</p>
+                                {% endfor %}
+                            </div>
+                            {% if question.multiple %}
+                            {% for options in  question.multiple_options %}
+                            <div class="{{ question.type }}" style="grid-template-columns: {{ question.json_options_grid_style }};">
+                                {% for option in options %}
+                                <div class="item-form">
+                                    <input type="text" data-type="json" data-multiple="{{ question.multiple }}" data-required="{{ question.required }}" class="text" value="{{ answers|lookup:option.text }}" name="{{ option.text }}" />
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                            {% else %}
+
+                            <div class="{{ question.type }}" style="grid-template-columns: {{ question.json_options_grid_style }};">
+                                {% for option in question.options %}
+                                <div class="item-form">
+                                    <input data-multiple="{{ question.multiple }}" data-required="{{ question.required }}" type="text" class="text" value="{{ answers|lookup:option.text }}" name="{{ option.text }}" />
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        {% if field.title %}
+                        <p class="title">{{ field.title }}</p>
+                        {% endif %}
+
+                        <div class="item-form copy-container">
+                            <input type="{{ field.type }}" class="{{ field.type }} copy-input" value="{{ field.value }}">
+                            <button class="copy-button" onclick="copyToClipboard(this)">
+                                <span class="copy-icon">
+                                    <img src="{% static 'instruction/img/Clone.svg.png' %}" alt="">
+                                </span>
+                            </button>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="modal__buttons" style="margin-top: 30px;">
+                {% if first_page.id != data.id %}
+                <button class="btn-page btn-page_border prev-modal"><img src="{% static 'constructor/img/arrow.svg' %}" alt="alt"> Назад</button>
+                {% endif %}
+                <button disabled class="btn-page next-modal">Далее <img src="{% static 'constructor/img/arrow.svg' %}" alt="alt"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(button) {
+  const inputField = button.closest(".item-form").querySelector("input");
+  // Выделяем текст в поле ввода
+  inputField.select();
+  inputField.setSelectionRange(0, 99999); /* Для мобильных устройств */
+
+  // Копируем текст в буфер обмена
+  try {
+    document.execCommand('copy');
+  } catch (err) {
+    console.error('Не удалось скопировать текст: ', err);
+  }
+
+  // Снимаем выделение (необязательно)
+  window.getSelection().removeAllRanges();
+}
+</script>
